@@ -1,0 +1,66 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  imageRepository: 'sample-app'
+  dockerfilePath: 'app/Dockerfile'
+  acrServiceConnection: 'acr-service-connection'
+
+stages:
+
+- stage: Build_Test_Scan
+
+  jobs:
+
+  - job: Build
+
+    steps:
+
+    - checkout: self
+
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: '3.11'
+
+    - script: |
+        pip install -r app/requirements.txt
+      displayName: Install Dependencies
+
+    - script: |
+        pytest app/tests
+      displayName: Run Unit Tests
+
+    - task: Docker@2
+      displayName: Build Docker Image
+      inputs:
+        command: build
+        repository: $(imageRepository)
+        Dockerfile: $(dockerfilePath)
+        tags: |
+          $(Build.BuildId)
+
+    - script: |
+        docker run --rm \
+        -v /var/run/docker.sock:/var/run/docker.sock \
+        aquasec/trivy image \
+        $(imageRepository):$(Build.BuildId)
+      displayName: Trivy Security Scan
+
+    - task: Docker@2
+      displayName: Push Image to ACR
+      inputs:
+        command: push
+        repository: $(imageRepository)
+        containerRegistry: $(acrServiceConnection)
+        tags: |
+          $(Build.BuildId)

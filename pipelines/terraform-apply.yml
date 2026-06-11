@@ -1,0 +1,44 @@
+trigger: none
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  terraformVersion: '1.8.5'
+
+stages:
+
+- stage: Apply
+
+  jobs:
+
+  - deployment: DeployInfrastructure
+
+    displayName: Deploy Infrastructure
+
+    environment: Production
+
+    strategy:
+
+      runOnce:
+
+        deploy:
+
+          steps:
+
+          - checkout: self
+
+          - task: TerraformInstaller@1
+            inputs:
+              terraformVersion: $(terraformVersion)
+
+          - download: current
+            artifact: terraform-plan
+
+          - script: |
+              terraform init
+            displayName: Terraform Init
+
+          - script: |
+              terraform apply -auto-approve tfplan
+            displayName: Terraform Apply

@@ -1,0 +1,39 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: northbay-app
+  namespace: argocd
+
+spec:
+
+  project: northbay
+
+  source:
+
+    repoURL: https://github.com/company/northbay-gitops.git
+
+    targetRevision: main
+
+    path: helm/northbay-app
+
+    helm:
+      valueFiles:
+        - values-prod.yaml
+
+  destination:
+
+    server: https://kubernetes.default.svc
+
+    namespace: northbay
+
+  syncPolicy:
+
+    automated:
+
+      prune: true
+
+      selfHeal: true
+
+    syncOptions:
+      - CreateNamespace=true

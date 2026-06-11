@@ -1,0 +1,7 @@
+apiVersion: v2
+name: northbay-app
+description: NorthBay AKS Application Deployment
+type: application
+
+version: 1.0.0
+appVersion: "1.0.0"

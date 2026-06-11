@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: northbay-app-green
+
+spec:
+  replicas: {{ .Values.replicaCount }}
+
+  selector:
+    matchLabels:
+      app: northbay-app
+      color: green
+
+  template:
+    metadata:
+      labels:
+        app: northbay-app
+        color: green
+
+    spec:
+
+      serviceAccountName: northbay-app-sa
+
+      containers:
+
+      - name: northbay-app
+
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+
+        livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080

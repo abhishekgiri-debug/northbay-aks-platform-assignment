@@ -1,0 +1,22 @@
+{
+	"folders": [
+		{
+			"path": "aks-infra"
+		},
+		{
+			"path": "docs"
+		},
+		{
+			"path": "pipelines"
+		},
+		{
+			"path": "helm"
+		},
+		{
+			"path": "argocd"
+		}
+	],
+	"settings": {
+		"azureTerraform.checkTerraformCmd": false
+	}
+}
